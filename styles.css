@@ -390,3 +390,6 @@ h1,h2,h3{letter-spacing:-.45px}
 .lesson-part-next p{margin:0;line-height:1.6}
 .lesson-part-next button{min-height:44px;white-space:normal;text-align:left}
 @media(max-width:600px){.lesson-part-next .btn-row{align-items:stretch;flex-direction:column}.lesson-part-list .chip{font-size:11px}}
+
+/* Keep the keyboard location visible over either square colour. */
+.sq:focus-visible{outline:3px solid #fff5ce;outline-offset:-4px;z-index:2}

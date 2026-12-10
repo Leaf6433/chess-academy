@@ -14,9 +14,9 @@ const puzzles=window.ACADEMY_PUZZLES.map(row=>{
  const side=state.t===1?'White':'Black';
  const lastMove=C.san(before,move);
  return {...row,kind:'board',line,answer:line[0],fen:C.toFen(state),lastSquares:[move[0],move[1]],
-  prompt:side+' to move after '+lastMove+'. Find the strongest continuation.',
-  hint:'Look for checks, captures and threats. Calculate the reply before committing.',
-  get explanation(){return 'Solution: '+solutionLabels(state,line).join(' ');}};
+  prompt:row.id==='L04Mpq'?'White to move. Find a checkmate in one after Black’s f-pawn captured on e5.':side+' to move after '+lastMove+'. Find the strongest continuation.',
+  hint:row.id==='L04Mpq'?'What checks can your queen give? Look for a check along the back rank.':'Look for checks, captures and threats. Calculate the reply before committing.',
+  get explanation(){return row.id==='L04Mpq'?'Qxa8# means your queen takes the rook on a8 and gives checkmate. The queen controls c8 and e8, your bishop covers d7, and Black’s own pieces block c7 and e7. Black cannot capture the queen or block the check.':'Solution: '+solutionLabels(state,line).join(' ');}};
 });
 function solutionLabels(state,line){
  const labels=[];
@@ -46,7 +46,9 @@ questions.set('italian-transfer',{id:'italian-transfer',lesson:8,kind:'board',fe
 function lessonExercises(l){
  const boards=l.exercises.filter(q=>q.kind==='board');
  const concept=l.exercises.find(q=>q.kind==='mc');
- return [...puzzles.filter(q=>q.group==='lesson'&&q.lesson===l.id),...boardDrills.practice.filter(q=>q.lesson===l.id),...boards,...(concept?[concept]:[])];
+ const games=puzzles.filter(q=>q.group==='lesson'&&q.lesson===l.id);
+ const drills=boardDrills.practice.filter(q=>q.lesson===l.id);
+ return [...(l.id===1?[...drills,...games]:[...games,...drills]),...boards,...(concept?[concept]:[])];
 }
 const starter=()=>({version:2,mastered:{},placementCredit:{},opened:{},studied:{},completed:{},attempts:{},review:{},practiceSolved:{},dailySolved:{},lastLesson:1,placement:null,starred:[],repertoire:[],openingDrills:{},games:[],journal:[],settings:{mode:'lite',depth:11,reviewLimit:40},created:Date.now()});
 function load(){try{const raw=JSON.parse(localStorage.getItem(STORAGE));if(raw?.version===2)return {...starter(),...raw,opened:{...(raw.opened||raw.studied||{})},studied:raw.opened?raw.studied||{}:{},completed:raw.completed||{},settings:{...starter().settings,...raw.settings}};}catch(e){}const first=starter();try{const older=JSON.parse(localStorage.getItem('chess.academy.800-1200.progress.v1'));if(older){first.studied=Object.fromEntries((older.completed||[]).map(x=>[x,Date.now()]));first.lastLesson=Number(older.recent)||1;}}catch(e){}return first;}
@@ -89,14 +91,14 @@ function wrap(body,title){
  <div style="display:flex;align-items:center;min-width:0"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><div class="topnav">CHESS ACADEMY &nbsp; / &nbsp; <b>${a(title)}</b></div></div>
  <div class="topright"><button class="studio-sync ${accountReady?'is-synced':''}" data-page="settings" title="Manage account and saving"><span aria-hidden="true">${accountReady?'☁':'♙'}</span><span><strong>${accountLabel}</strong><small>${accountReady?'Automatic saving active':accounts?.state?.user?'Choose a progress source':'Local progress stays on this device'}</small></span></button><button class="studio-user" data-page="settings" aria-label="Account settings">♟</button></div></header>
  <div class="page ${ui.page==='dashboard'?'study-page':''}" id="main-content">${ui.notice?`<div class="notice" role="status">${a(ui.notice)} <button class="link" data-action="dismiss">Dismiss</button></div>`:''}${body}
- <div class="footer">Chess Academy · 40 lessons · Guided practice and Stockfish analysis. <span class="build-tag" title="Website release identifier">Build 20261113-complete-walkthroughs-v1</span> · ${accountReady?'Progress sync is active.':'Progress is saved locally; connect your account in Settings for cloud sync.'}</div></div></div></div>`;
+ <div class="footer">Chess Academy · 40 lessons · Guided practice and Stockfish analysis. <span class="build-tag" title="Website release identifier">Build 20261210-lesson-one-v1</span> · ${accountReady?'Progress sync is active.':'Progress is saved locally; connect your account in Settings for cloud sync.'}</div></div></div></div>`;
 }
 function header(eyebrow,title,sub){return `<div class="course-header"><div class="eyebrow">${a(eyebrow)}</div><h1>${a(title)}</h1>${sub?`<p class="kicker" style="margin-top:11px">${a(sub)}</p>`:''}</div>`;}
-function stats(){return `<div class="stats"><div class="stat"><span class="stat-symbol">◉</span><div class="label">Lessons mastered</div><div class="value">${percent(actualMastery(),lessonOrder.length)}%</div><div class="detail">${actualMastery()} mastered · ${placementOnlyCount()} placement credits</div></div><div class="stat"><span class="stat-symbol">◎</span><div class="label">Due reviews</div><div class="value">${dueCount()}</div><div class="detail">Spaced repetition</div></div><div class="stat"><span class="stat-symbol">✦</span><div class="label">Practice solved</div><div class="value">${Object.keys(data.practiceSolved).length}</div><div class="detail">Individual exercises</div></div><div class="stat"><span class="stat-symbol">♙</span><div class="label">Imported games</div><div class="value">${data.games.length}</div><div class="detail">PGN reviews saved</div></div></div>`;}
+function stats(){return `<div class="stats"><div class="stat"><span class="stat-symbol">◉</span><div class="label">Lessons mastered</div><div class="value">${percent(actualMastery(),lessonOrder.length)}%</div><div class="detail">${actualMastery()} mastered · ${placementOnlyCount()} placement credits</div></div><div class="stat"><span class="stat-symbol">◎</span><div class="label">Due reviews</div><div class="value">${dueCount()}</div><div class="detail">Spaced repetition</div></div><div class="stat"><span class="stat-symbol">✦</span><div class="label">Practice completed</div><div class="value">${Object.keys(data.practiceSolved).length}</div><div class="detail">Individual exercises</div></div><div class="stat"><span class="stat-symbol">♙</span><div class="label">Imported games</div><div class="value">${data.games.length}</div><div class="detail">PGN reviews saved</div></div></div>`;}
 function moduleCard(m,i){const count=m.ids.filter(isMastered).length;return `<button class="module-card" data-page="curriculum" data-module="${i}"><div class="module-head"><div class="module-icon">${m.icon}</div><span class="chip ${count===m.ids.length?'':'grey'}">${count===m.ids.length?'All mastered or credited':`${count} / ${m.ids.length} mastered or credited`}</span></div><h3>${a(m.name)}</h3><p>${a(m.subtitle)}</p><div class="progress-bar"><span style="width:${percent(count,m.ids.length)}%"></span></div></button>`;}
 function recentActivity(){
  const events=[];
- for(const [id,v] of Object.entries(data.practiceSolved||{})){const q=questions.get(id);if(q&&Number.isFinite(v?.at))events.push({at:v.at,icon:'◎',label:'Practiced: '+(q.skill||lessons.get(q.lesson)?.title||'Chess skills')});}
+ for(const [id,v] of Object.entries(data.practiceSolved||{})){const q=questions.get(id);if(q&&Number.isFinite(v?.at))events.push({at:v.at,icon:'◎',label:(v.assisted?'Reviewed with help: ':'Solved on your own: ')+(q.skill||lessons.get(q.lesson)?.title||'Chess skills')});}
  for(const [id,v] of Object.entries(data.mastered||{})){if(Number.isFinite(v?.at))events.push({at:v.at,icon:'★',label:'Mastered: '+(lessons.get(Number(id))?.title||'Lesson '+id)});}
  for(const [id,v] of Object.entries(data.opened||{})){if(Number.isFinite(v))events.push({at:v,icon:'▤',label:'Studied: '+(lessons.get(Number(id))?.title||'Lesson '+id)});}
  events.sort((a,b)=>b.at-a.at);
@@ -445,7 +447,7 @@ function lessonPage(){let l=lessons.get(ui.id),mod=D.modules[l.module],index=les
  if(ui.phase==='practice'){
   const lqs=lessonExercises(l);
   const solved=lqs.filter(e=>!!data.practiceSolved[e.id]).length;
-  return wrap(top+`<div class="cols-2"><div class="panel"><div class="panel-title"><h3>Practice this lesson</h3><span class="chip">${solved}/${lqs.length} completed</span></div><p class="panel-desc">Play the positions and answer the concept check. A wrong answer can be retried, with hints available. Your mastery check will be unassisted and mainly based on making the right decisions.</p><div class="grid-lines">${lqs.map((e,i)=>`<button class="lesson-row" data-action="open-question" data-qid="${a(e.id)}"><span class="number ${data.practiceSolved[e.id]?'complete':''}">${data.practiceSolved[e.id]?'✓':i+1}</span><span class="lesson-row-main"><strong>${a(e.prompt)}</strong><p>${e.line?'Puzzle rating '+e.rating+' · '+Math.ceil(e.line.length/2)+' moves':e.kind==='board'?'Choose a move on the board':'Choose an answer'} · ${data.practiceSolved[e.id]?'Practiced':'Not yet practiced'}</p></span><span class="right-detail">›</span></button>`).join('')}</div><div class="divider"></div>${lessonPracticeSummary(l)}<button class="btn secondary" data-action="start-mastery">Take mastery assessment →</button><p class="helper" style="margin-top:12px">The mastery check uses three new interactive board positions and two concept questions. Pass at least four of five, including at least two board moves, without hints. Failed skills return to practice and spaced review.</p></div><div class="panel"><h3>Lesson model position</h3><p class="panel-desc">Try the line again, or analyze this position with Stockfish.</p>${boardHTML(ui.board)}${boardControls(ui.board,{engineAction:true})}${engineResponse()}</div></div>`,'Lesson');
+  return wrap(top+`<div class="cols-2"><div class="panel"><div class="panel-title"><h3>Practice this lesson</h3><span class="chip">${solved}/${lqs.length} completed</span></div><p class="panel-desc">Play the positions and answer the concept check. A wrong answer can be retried, with hints available. Your mastery check will be unassisted and mainly based on making the right decisions.</p><div class="grid-lines">${lqs.map((e,i)=>`<button class="lesson-row" data-action="open-question" data-qid="${a(e.id)}"><span class="number ${data.practiceSolved[e.id]?'complete':''}">${data.practiceSolved[e.id]?'✓':i+1}</span><span class="lesson-row-main"><strong>${a(e.prompt)}</strong><p>${e.line?'Puzzle rating '+e.rating+' · '+Math.ceil(e.line.length/2)+' moves':e.kind==='board'?'Choose a move on the board':'Choose an answer'} · ${practiceOutcome(e.id)}</p></span><span class="right-detail">›</span></button>`).join('')}</div><div class="divider"></div>${lessonPracticeSummary(l)}<button class="btn secondary" data-action="start-mastery">Take mastery assessment →</button><p class="helper" style="margin-top:12px">The mastery check uses three new interactive board positions and two concept questions. Pass at least four of five, including at least two board moves, without hints. Failed skills return to practice and spaced review.</p></div><div class="panel"><h3>Lesson model position</h3><p class="panel-desc">Try the line again, or analyze this position with Stockfish.</p>${boardHTML(ui.board)}${boardControls(ui.board,{engineAction:true})}${engineResponse()}</div></div>`,'Lesson');
  }
  return wrap(top,'Lesson');
 }
@@ -461,14 +463,19 @@ function nextRelevantQuestion(q){
  const bank=studioBank();
  return bank.find(e=>e.id!==q.id&&!data.practiceSolved[e.id])||null;
 }
+function practiceOutcome(id){
+ const result=data.practiceSolved[id];
+ return !result?'Not yet practiced':result.assisted?'Reviewed with help':'Solved on your own';
+}
 function lessonPracticeSummary(l){
  const list=lessonExercises(l);
  const solved=list.filter(e=>!!data.practiceSolved[e.id]).length;
  const next=list.find(e=>!data.practiceSolved[e.id]);
+ const reviewed=list.filter(e=>data.practiceSolved[e.id]?.assisted).length;
  const done=!!data.mastered[l.id];
  return `<div class="lesson-coach"><div class="eyebrow">YOUR PRACTICE PLAN</div>
   <h3 style="margin-top:7px">${done?'Mastery achieved':solved===list.length?'Practice complete — ready to test':'Build confidence one position at a time'}</h3>
-  <p class="helper">${solved} of ${list.length} lesson exercises practiced. Most guided practice questions now require a move on the board. Extra optional concept questions are available in Practice Studio.</p>
+  <p class="helper">${solved} of ${list.length} exercises practiced: ${solved-reviewed} solved on your own, ${reviewed} reviewed with help. Both count as practice. The mastery check is separate and does not give hints.</p>
   <div class="progress-bar"><span style="width:${percent(solved,list.length)}%"></span></div>
   <div class="btn-row" style="margin-top:14px">
    ${next?`<button class="btn" data-action="open-question" data-qid="${a(next.id)}">Practice next position →</button>`:`<button class="btn" data-action="start-mastery">Take mastery check →</button>`}
@@ -523,7 +530,7 @@ function questionReplay(){
 
 function conceptOrBoard(q){if(ui.preview&&q.kind==='mc')return questionReplay();if(ui.preview&&q.kind==='board')return boardHTML(ui.board)+`<details style="margin-top:12px"><summary class="helper" style="cursor:pointer">Replay how this position arose (no answer shown)</summary>${questionReplay()}</details>`;return q.kind==='mc'&&exFen(q)===C.START_FEN?`<div class="concept-card"><div class="concept-glyph">♞</div><div class="eyebrow">CHESS REASONING</div><h3>Think before choosing</h3><p class="helper">Apply what you learned. The question, not an unrelated board, is your focus here.</p></div>`:boardHTML(ui.board);}
 function schedule(qid,correct,hinted=false){const prior=data.review[qid]||{streak:0,interval:1};const streak=(correct&&!hinted)?prior.streak+1:0;const intervals=[1,1,3,7,14,30,60];const days=intervals[Math.min(streak,intervals.length-1)];data.review[qid]={streak,interval:days,due:now()+days*86400000,seen:(prior.seen||0)+1};save();}
-function solvePractice(good,explanation,assisted=false){const id=ui.practiceId;if(good){ui.feedback=explanation;ui.feedbackGood=!assisted;data.practiceSolved[id]={at:now(),assisted:!!assisted};const lesson=lessons.get(questions.get(id)?.lesson);if(lesson&&lessonExercises(lesson).every(e=>data.practiceSolved[e.id]))data.completed[lesson.id]={at:now()};schedule(id,!assisted,assisted);}else{ui.attemptWrong++;practiceMissHint();schedule(id,false);save();}render();}
+function solvePractice(good,explanation,assisted=false){const id=ui.practiceId;if(good){ui.feedback=explanation;ui.feedbackGood=!assisted;if(!data.practiceSolved[id]||data.practiceSolved[id].assisted||!assisted)data.practiceSolved[id]={at:now(),assisted:!!assisted};const lesson=lessons.get(questions.get(id)?.lesson);if(lesson&&lessonExercises(lesson).every(e=>data.practiceSolved[e.id]))data.completed[lesson.id]={at:now()};schedule(id,!assisted,assisted);}else{ui.attemptWrong++;practiceMissHint();schedule(id,false);save();}render();}
 function startAssessment(kind,id=null){
  let items;
  if(kind==='placement'){
@@ -978,7 +985,17 @@ async function bugOperation(fn){const r=window.BugReports.state;if(r.busy)return
 function settingsPage(){const st=engine.getStatus();wrap(`${header('APP SETTINGS','Make it yours','Browser-local progress works without an account. When cloud accounts are configured, you can sign in and choose exactly which progress copy to keep.')}${accountPanel()}
  <div class="cols-2"><div class="panel"><h3>Stockfish configuration</h3><p class="panel-desc">The supplied Stockfish 19 Lite engine works on ordinary modern browsers. Full multithreaded Stockfish requires a secure cross-origin-isolated site with the correct headers.</p><div class="grid-lines"><div><label for="engine-mode" class="helper">Engine profile</label><select id="engine-mode" class="select" style="width:100%;margin-top:6px"><option value="lite" ${data.settings.mode==='lite'?'selected':''}>Lite, single-threaded · fast and portable</option><option value="full" ${data.settings.mode==='full'?'selected':''} ${st.canFull?'':'disabled'}>Full, multithreaded · advanced analysis ${st.canFull?'':'(hosting headers required)'}</option></select></div><div><label for="engine-depth" class="helper">Position analysis depth</label><select id="engine-depth" class="select" style="width:100%;margin-top:6px">${[6,9,11,14,18].map(d=>`<option value="${d}" ${data.settings.depth===d?'selected':''}>Depth ${d}${d>=14?' · slower':''}</option>`).join('')}</select></div><button class="btn secondary" data-action="engine-test">Test Stockfish engine</button><div class="mini-panel"><span class="status-dot ${st.ready?'ready':''}"></span> ${a(st.ready?`Running ${st.mode}`:st.loading?'Loading…':'Not running')}<p class="helper">${a(st.error||'Stockfish starts when requested. It runs on this device, not a remote analysis server.')}</p></div></div></div>
  <div class="panel"><h3>Progress storage and backup</h3><p class="panel-desc">Your lessons, practice results, repertoires and game journal are always saved locally. If you sign in and choose a progress copy above, they can also sync securely to your account. Exporting a backup is still recommended.</p><div class="btn-row"><button class="btn" data-action="export">↓ Export progress .json</button><button class="btn secondary" data-action="progress-file">↑ Import backup</button></div><div class="divider"></div><h3>Installation</h3><p class="panel-desc">Use the included <span class="inline-code">start-server.bat</span> (Windows) or <span class="inline-code">python server.py</span>. This enables browser engine workers. Directly opening the HTML as a <span class="inline-code">file://</span> page may block WebAssembly and storage features.</p><p class="helper">PWA install depends on your browser and a secure hosting context. Your course remains free.</p></div></div><div class="panel"><h3>Privacy and limitations</h3><p class="panel-desc">Accounts and cloud storage use Supabase when enabled. Your account password is handled by Supabase Auth, not stored inside your chess progress. Games are imported manually (Chess.com game fetching is not automatic). Stockfish supplies engine evaluations; coaching explanations are authored or rules-based, not generated by an AI chat coach.</p></div>`,'Settings');}
-function render(){switch(ui.page){case'bugs':bugReportsPage();break;case'workshop':workshopPage();break;case'dashboard':dashboard();break;case'curriculum':curriculum();break;case'lesson':lessonPage();break;case'exercise':practiceQuestion();break;case'placement':placement();break;case'practice':practicePage();break;case'openings':openingPage();break;case'analyze':renderAnalysis();break;case'journal':journalPage();break;case'play':playPage();break;case'progress':progressPage();break;case'sources':sourcePage();break;case'settings':settingsPage();break;default:dashboard();}window.PieceMotion?.play(ui.board,neoPiece);scheduleEvaluation();}
+let renderedBoard=null,renderedPage=null;
+function render(){
+ const active=document.activeElement;
+ const oldGrid=active?.closest?.('[data-live-board]');
+ const keepSquare=ui.board===renderedBoard&&ui.page===renderedPage&&oldGrid&&active.matches?.('[data-sq]')?active.dataset.sq:null;
+ const gridIndex=keepSquare==null?-1:Array.from(document.querySelectorAll('[data-live-board]')).indexOf(oldGrid);
+ switch(ui.page){case'bugs':bugReportsPage();break;case'workshop':workshopPage();break;case'dashboard':dashboard();break;case'curriculum':curriculum();break;case'lesson':lessonPage();break;case'exercise':practiceQuestion();break;case'placement':placement();break;case'practice':practicePage();break;case'openings':openingPage();break;case'analyze':renderAnalysis();break;case'journal':journalPage();break;case'play':playPage();break;case'progress':progressPage();break;case'sources':sourcePage();break;case'settings':settingsPage();break;default:dashboard();}
+ if(gridIndex>=0)document.querySelectorAll('[data-live-board]')[gridIndex]?.querySelector(`[data-sq="${keepSquare}"]:not(:disabled)`)?.focus({preventScroll:true});
+ renderedBoard=ui.board;renderedPage=ui.page;
+ window.PieceMotion?.play(ui.board,neoPiece);scheduleEvaluation();
+}
 function nav(page,arg=null){if(page==='bugs'&&ui.page!=='bugs'&&window.BugReports&&!(ui.page==='settings'&&window.BugReports.state.description)){window.BugReports.state.context={page:ui.page,lesson:ui.id,phase:ui.phase,question:ui.practiceId||null,opening:ui.openingId||null,bot:ui.botLevel||null,fen:ui.board?C.toFen(bs(ui.board)):null,viewport:{width:window.innerWidth||null,height:window.innerHeight||null},release:document.querySelector?.('meta[name="chess-academy-release"]')?.content||'20261116-bug-reports-v1'};}if(ui.page==='play'&&page!=='play'){ui.botRequest=null;ui.playing=false;}if(page!=='lesson'&&page!=='placement')ui.exam=null;if(page==='lesson')return initLesson(Number(arg||nextLesson()));ui.page=page;ui.menu=false;ui.notice='';ui.engineResult=null;if(page==='placement'&&ui.exam?.kind!=='placement')ui.exam=null;
  if(page==='curriculum'&&arg!=null)ui.moduleOpen=Number(arg);
  if(page==='practice'&&arg!=null)ui.filter=arg;
@@ -1127,6 +1144,17 @@ document.addEventListener('pointerup',e=>{
  const to=Number(square.dataset.sq);
  if(to===drag.from)return;
  suppressDropClick=true;ui.board.selected=drag.from;chooseSquare(to);
+});
+document.addEventListener('keydown',e=>{
+ const delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+ if(!Array.isArray(delta)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ const square=e.target.closest?.('[data-sq]');
+ const grid=square?.closest('[data-live-board]');
+ if(!grid||square.disabled)return;
+ const squares=Array.from(grid.querySelectorAll('[data-sq]'));
+ const i=squares.indexOf(square),row=Math.floor(i/8)+delta[0],col=i%8+delta[1];
+ e.preventDefault();
+ if(i>=0&&row>=0&&row<8&&col>=0&&col<8)squares[row*8+col]?.focus();
 });
 document.addEventListener('click',e=>{
  if(suppressDropClick){suppressDropClick=false;e.preventDefault();return;}
